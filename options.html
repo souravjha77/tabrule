@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TabRule — Rule Manager &amp; Settings</title>
+    <link rel="stylesheet" href="options.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <img src="icons/icon48.png" alt="TabRule" class="brand-icon" />
+          <div>
+            <h1>TabRule</h1>
+            <p class="subtitle">Organize tabs automatically with domain rules &amp; regular expressions</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button id="applyAllBtn" class="btn btn-primary">Apply Rules Now</button>
+          <button id="groupDomainBtn" class="btn btn-secondary">Group by Domain</button>
+          <button id="exportBtn" class="btn btn-ghost">Export JSON</button>
+          <button id="importBtn" class="btn btn-ghost">Import JSON</button>
+          <input id="importFileInput" type="file" accept="application/json,.json" hidden />
+        </div>
+      </div>
+    </header>
+
+    <main class="layout">
+      <div id="banner" class="banner hidden" role="status" aria-live="polite"></div>
+
+      <div class="columns">
+        <!-- Left column: Rules + Settings -->
+        <div class="col-left">
+          <section class="card">
+            <div class="card-header">
+              <div class="card-title-row">
+                <h2>Rules <span id="ruleCountBadge" class="badge">0</span></h2>
+                <button id="newRuleBtn" class="btn btn-sm btn-primary">+ New Rule</button>
+              </div>
+              <input id="searchInput" type="search" class="input input-sm" placeholder="Filter rules by name or pattern…" />
+            </div>
+
+            <div class="priority-note">First matching enabled rule wins. Use arrows to reorder priority.</div>
+
+            <ul id="ruleList" class="rule-list"></ul>
+
+            <div id="emptyState" class="empty-box hidden">
+              <p>No rules configured yet.</p>
+              <div class="empty-actions">
+                <button id="loadSamplesBtn" class="btn btn-sm btn-secondary">Load Sample Rules</button>
+                <button id="emptyCreateBtn" class="btn btn-sm btn-primary">Create Rule</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <h2>Grouping Settings</h2>
+            </div>
+            <div class="settings-grid">
+              <label class="setting-row">
+                <div>
+                  <span class="setting-label">Auto-group tabs as you browse</span>
+                  <span class="setting-desc">Automatically groups new and navigated tabs after a short debounce.</span>
+                </div>
+                <input id="settingAutoGroup" type="checkbox" class="checkbox" />
+              </label>
+
+              <div class="setting-field">
+                <label for="settingAutoMode" class="setting-label">Auto-group mode</label>
+                <select id="settingAutoMode" class="select">
+                  <option value="rules">Custom rules only</option>
+                  <option value="rules_then_domain">Custom rules, then group remaining by domain</option>
+                </select>
+              </div>
+
+              <div class="setting-field">
+                <label for="settingScope" class="setting-label">Window scope (manual actions)</label>
+                <select id="settingScope" class="select">
+                  <option value="current">Current window only</option>
+                  <option value="all">All normal windows</option>
+                </select>
+              </div>
+
+              <div class="setting-field">
+                <label for="settingMinTabs" class="setting-label">Minimum tabs for domain grouping</label>
+                <input id="settingMinTabs" type="number" min="1" max="20" class="input input-num" />
+              </div>
+
+              <label class="setting-row">
+                <div>
+                  <span class="setting-label">Skip already-grouped tabs</span>
+                  <span class="setting-desc">Leave tabs that are already inside a group untouched.</span>
+                </div>
+                <input id="settingSkipGrouped" type="checkbox" class="checkbox" />
+              </label>
+
+              <label class="setting-row">
+                <div>
+                  <span class="setting-label">Ignore internal browser pages</span>
+                  <span class="setting-desc">Skip chrome://, edge://, about:, and extension pages.</span>
+                </div>
+                <input id="settingIgnoreInternal" type="checkbox" class="checkbox" />
+              </label>
+
+              <label class="setting-row">
+                <div>
+                  <span class="setting-label">Auto-ungroup last tab in a group</span>
+                  <span class="setting-desc">When closing a tab leaves only 1 tab in that group, ungroup it so Chrome won't prompt "Delete group?" later. Tip: use <strong>Alt+Shift+W</strong> to close even a 1-tab grouped tab with no prompt.</span>
+                </div>
+                <input id="settingAutoUngroupLast" type="checkbox" class="checkbox" />
+              </label>
+            </div>
+          </section>
+        </div>
+
+        <!-- Right column: Rule Editor + Live Tester -->
+        <div class="col-right">
+          <section class="card sticky-card">
+            <div class="card-header">
+              <div class="card-title-row">
+                <h2 id="editorTitle">New Rule</h2>
+                <button id="cancelEditBtn" class="btn btn-sm btn-ghost hidden">Cancel Edit</button>
+              </div>
+            </div>
+
+            <form id="ruleForm" class="form" novalidate>
+              <div class="field">
+                <span class="label">Match Type</span>
+                <div class="segmented" role="radiogroup" aria-label="Match type">
+                  <button type="button" data-type="domain" class="seg-btn active">Domain</button>
+                  <button type="button" data-type="regex" class="seg-btn">Regex</button>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="ruleName" class="label">
+                  Group Name
+                  <span id="nameHint" class="hint">(optional — defaults to domain)</span>
+                </label>
+                <input id="ruleName" type="text" class="input" placeholder="e.g. GitHub" maxlength="60" />
+              </div>
+
+              <div class="field">
+                <label for="rulePattern" class="label" id="patternLabel">Domain(s)</label>
+                <input
+                  id="rulePattern"
+                  type="text"
+                  class="input mono"
+                  placeholder="github.com, gist.github.com"
+                  spellcheck="false"
+                  autocomplete="off"
+                />
+                <p id="patternHelp" class="help-text">
+                  Matches the domain and its subdomains by default. Separate multiple domains with commas. You can also paste a full URL.
+                </p>
+                <p id="validationError" class="error-text hidden" role="alert"></p>
+              </div>
+
+              <div id="domainOptions" class="field">
+                <label class="inline-check">
+                  <input id="exactDomain" type="checkbox" />
+                  <span>Exact domain only (do not match subdomains)</span>
+                </label>
+              </div>
+
+              <div id="regexOptions" class="field hidden">
+                <div class="two-col">
+                  <div>
+                    <label for="regexTarget" class="label">Match Against</label>
+                    <select id="regexTarget" class="select">
+                      <option value="url">Full URL</option>
+                      <option value="host">Hostname only</option>
+                      <option value="title">Page title</option>
+                      <option value="url_title">URL &amp; Title</option>
+                    </select>
+                  </div>
+                  <div>
+                    <span class="label">Flags</span>
+                    <div class="flags-row">
+                      <label class="flag-chip"><input type="checkbox" data-flag="i" checked /><span>i</span><small>ignore case</small></label>
+                      <label class="flag-chip"><input type="checkbox" data-flag="m" /><span>m</span><small>multiline</small></label>
+                      <label class="flag-chip"><input type="checkbox" data-flag="s" /><span>s</span><small>dotAll</small></label>
+                      <label class="flag-chip"><input type="checkbox" data-flag="u" /><span>u</span><small>unicode</small></label>
+                    </div>
+                  </div>
+                </div>
+                <p class="help-text">
+                  Tip: Use capture groups like <code>$1</code> or <code>$&lt;name&gt;</code> in Group Name to create dynamic groups (e.g. <code>Repo: $1</code>).
+                </p>
+              </div>
+
+              <div class="field">
+                <span class="label">Group Color</span>
+                <div id="colorPicker" class="color-picker" role="radiogroup" aria-label="Group color"></div>
+              </div>
+
+              <div class="field toggles-inline">
+                <label class="inline-check">
+                  <input id="ruleCollapsed" type="checkbox" />
+                  <span>Collapse group automatically</span>
+                </label>
+                <label class="inline-check">
+                  <input id="ruleEnabled" type="checkbox" checked />
+                  <span>Enabled</span>
+                </label>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" id="saveRuleBtn" class="btn btn-primary">Add Rule</button>
+                <button type="button" id="resetFormBtn" class="btn btn-secondary">Clear</button>
+              </div>
+            </form>
+
+            <div class="preview-section">
+              <div class="preview-header">
+                <h3>Live Match Preview</h3>
+                <div class="preview-meta">
+                  <span id="previewCount" class="badge">0 matches</span>
+                  <button type="button" id="refreshTabsBtn" class="link-btn">Refresh tabs</button>
+                </div>
+              </div>
+              <div id="previewEmpty" class="preview-empty">
+                Type a domain or regex pattern above to preview matching open tabs.
+              </div>
+              <ul id="previewList" class="preview-list"></ul>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <script type="module" src="options.js"></script>
+  </body>
+</html>

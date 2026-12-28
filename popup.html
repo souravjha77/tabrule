@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TabRule</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header class="header">
+      <div class="brand">
+        <img src="icons/icon32.png" alt="TabRule" class="brand-icon" />
+        <div>
+          <h1 class="brand-title">TabRule</h1>
+          <p class="brand-sub" id="tabSummary">Loading tabs…</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <label class="switch" title="Auto-group tabs as you browse">
+          <input type="checkbox" id="autoGroupToggle" />
+          <span class="slider"></span>
+        </label>
+        <span class="switch-label">Auto</span>
+        <button class="icon-btn" id="openOptionsBtn" title="Manage rules & settings" aria-label="Open rule manager">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <form id="quickGroupForm" class="quick-card" novalidate>
+      <div class="quick-header">
+        <span class="quick-title">Quick Group</span>
+        <div class="quick-header-right">
+          <span id="quickMatchBadge" class="match-count">0</span>
+          <div class="seg-mini" role="radiogroup" aria-label="Match type">
+            <button type="button" data-qtype="domain" class="seg-mini-btn active">Domain</button>
+            <button type="button" data-qtype="regex" class="seg-mini-btn">Regex</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="quick-fields">
+        <input
+          id="quickGroupName"
+          type="text"
+          class="input"
+          placeholder="Group name (e.g. Work, PRs, Docs)"
+          maxlength="60"
+          autocomplete="off"
+        />
+        <div class="pattern-row">
+          <input
+            id="quickPattern"
+            type="text"
+            class="input mono"
+            placeholder="github.com"
+            spellcheck="false"
+            autocomplete="off"
+          />
+          <button
+            type="button"
+            id="useActiveSiteBtn"
+            class="btn btn-sm btn-secondary hidden"
+            title="Fill active tab's domain"
+          >Site</button>
+        </div>
+        <p id="quickError" class="quick-error hidden" role="alert"></p>
+      </div>
+
+      <div class="quick-bottom">
+        <div id="quickColors" class="quick-colors" role="radiogroup" aria-label="Group color"></div>
+        <div class="quick-btns">
+          <button type="submit" id="quickGroupBtn" class="btn btn-sm btn-primary" title="Group matching tabs and auto-group new matching tabs">Group</button>
+          <button type="button" id="quickOnceBtn" class="btn btn-sm btn-ghost" title="Group currently open matching tabs once without saving a rule">Once</button>
+        </div>
+      </div>
+    </form>
+
+    <section class="actions-grid">
+      <button id="applyRulesBtn" class="btn btn-primary">Apply Rules</button>
+      <button id="groupByDomainBtn" class="btn btn-secondary">Group by Domain</button>
+      <button id="rulesThenDomainBtn" class="btn btn-secondary">Rules + Domain</button>
+      <button id="ungroupAllBtn" class="btn btn-ghost">Ungroup All</button>
+    </section>
+
+    <section class="rules-section">
+      <div class="section-header">
+        <span class="section-title">Saved Rules <span id="ruleCount" class="count-pill">0</span></span>
+        <button id="newRuleBtn" class="link-btn">+ Manager</button>
+      </div>
+      <ul id="rulesList" class="rules-list"></ul>
+      <div id="emptyRules" class="empty-state hidden">
+        <p>No saved rules yet. Use Quick Group above or save a rule for reuse.</p>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <button id="manageRulesFooter" class="footer-link">Open Rule Manager &amp; Regex Tester →</button>
+    </footer>
+
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>

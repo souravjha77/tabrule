@@ -1,0 +1,10 @@
+{
+  "name": "tabrule-extension",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Chrome/Chromium MV3 extension that groups tabs based on regex or domain rules.",
+  "scripts": {
+    "test": "node --test tests/matcher.test.js"
+  }
+}
